@@ -1,0 +1,18 @@
+#!/bin/bash
+# Open Google Chrome on the profile the Playwright MCP uses, so logins done here
+# are visible to Playwright. --password-store=basic must match what Playwright
+# passes, or Chrome writes v11-encrypted cookies that Playwright can't read and
+# deletes on its next launch.
+
+PROFILE=/home/callum/.config/chrome-playright
+
+# Chrome allows one process per profile. SingletonLock points at "<host>-<pid>".
+lock=$(readlink "$PROFILE/SingletonLock" 2>/dev/null)
+if [ -n "$lock" ] && kill -0 "${lock##*-}" 2>/dev/null; then
+  echo "Profile in use by pid ${lock##*-} (Playwright's Chrome)." >&2
+  echo "browser_close only closes the tab; kill it with:" >&2
+  echo "  pkill -f -- --user-data-dir=$PROFILE" >&2
+  exit 1
+fi
+
+exec google-chrome --user-data-dir="$PROFILE" --password-store=basic "$@"

@@ -28,9 +28,18 @@ if [[ ${#ssh_args[@]} -eq 0 ]]; then
 fi
 session_quoted=$(printf '%q' "$session")
 
-if [[ -n "${TMUX:-}" ]]; then
-    exec ssh -t "${ssh_args[@]}" "TMUX='' tmux new -A -s $session_quoted"
-else
-    exec ssh -t "${ssh_args[@]}" "tmux new -A -s $session_quoted"
+# Check on the remote host, where tmux needs the terminal definition.
+remote_command='
+if [ "$TERM" = xterm-ghostty ] &&
+   ! infocmp xterm-ghostty >/dev/null 2>&1; then
+    export TERM=xterm-256color
 fi
+'
+
+if [[ -n "${TMUX:-}" ]]; then
+    remote_command+="TMUX='' "
+fi
+
+remote_command+="tmux new -A -s $session_quoted"
+exec ssh -t "${ssh_args[@]}" "$remote_command"
 
