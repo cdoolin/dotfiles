@@ -1,11 +1,15 @@
 #!/usr/bin/env sh
 
-# Terminate already running bar instances
+# Give existing instances up to two seconds to stop, then recover a stuck bar.
 killall -q waybar
+attempt=0
+while pgrep -x waybar >/dev/null; do
+    if [ "$attempt" -ge 20 ]; then
+        killall -q -s KILL waybar
+        break
+    fi
+    sleep 0.1
+    attempt=$((attempt + 1))
+done
 
-# Wait until the processes have been shut down
-# while pgrep -x waybar >/dev/null; do sleep 1; done
-
-# Launch main
-waybar
-
+exec waybar

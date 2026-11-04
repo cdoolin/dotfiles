@@ -38,7 +38,7 @@ window {
     border-bottom: 3px solid rgba(238, 46, 36, 1);
 }
 
-#tray, #mode, #battery, #cpu, #memory, #network, #pulseaudio, #idle_inhibitor, #backlight, #temperature {
+#tray, #mode, #battery, #cpu, #custom-memory, #network, #pulseaudio, #idle_inhibitor, #backlight, #temperature {
     margin:     0px 10px 0px 10px;
     min-width:  25px;
 }
@@ -50,6 +50,14 @@ window {
 
 #battery.warning {
    color:       rgba(255, 210, 4, 1);
+}
+
+#custom-memory.warning {
+    color:      #ffa500;
+}
+
+#custom-memory.critical {
+    color:      rgba(238, 46, 36, 1);
 }
 
 #battery.critical {

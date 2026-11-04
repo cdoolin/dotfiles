@@ -16,6 +16,5 @@ systemctl --user restart \
     xdg-desktop-portal-wlr.service
 systemctl --user start xdg-desktop-portal.service
 
-"$HOME/.config/waybar/waybar.sh" &
 "${1:-ghostty}" +new-window &
 dex --autostart --environment sway
