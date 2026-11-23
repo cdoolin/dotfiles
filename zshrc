@@ -136,3 +136,21 @@ export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 alias ssw="sway-session"
+
+# zr <host> [path]: open a folder (or file) on <host> in Zed.
+# Relative paths are relative to your home on the remote; tab-completion
+# lists remote paths over ssh.
+zr() {
+  local host=$1 target=${2:-.}
+  if [[ $target != /* ]]; then
+    target=$(ssh -o BatchMode=yes "$host" "realpath -e -- ${(q)target}") || return
+  fi
+  zed "ssh://$host$target"
+}
+_zr() {
+  _arguments \
+    '1:host:_ssh_hosts' \
+    '2:remote path:{_remote_files -h $words[2] -- ssh}'
+}
+compdef _zr zr
+
