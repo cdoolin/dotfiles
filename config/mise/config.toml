@@ -1,3 +1,6 @@
+[settings]
+minimum_release_age = "48h"
+
 [tools]
 uv = "latest"
 node = "lts"

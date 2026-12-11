@@ -1,0 +1,5 @@
+[tools]
+claude = "latest"
+codex = "latest"
+agy = "latest"
+herdr = "latest"
