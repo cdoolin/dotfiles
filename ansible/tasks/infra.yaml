@@ -1,0 +1,41 @@
+- name: Update and upgrade apt
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 3600
+    upgrade: dist
+  when: ansible_facts.pkg_mgr == "apt"
+  tags: ["apt", "upgrade"]
+
+- name: Ensure authorized SSH keys are present (root)
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ item }}"
+    state: present
+  loop: "{{ ssh_authorized_keys_present | default([]) }}"
+
+- name: Ensure revoked SSH keys are absent (root)
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ item }}"
+    state: absent
+  loop: "{{ ssh_authorized_keys_absent | default([]) }}"
+
+- name: Harden SSH daemon configuration (key-only root login)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-ansible.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+    validate: /usr/sbin/sshd -t -f %s
+  register: sshd_hardening_config
+  when: (ssh_authorized_keys_present | default([]) | length) > 0
+
+- name: Reload SSH daemon
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
+  when: sshd_hardening_config is changed

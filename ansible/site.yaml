@@ -1,10 +1,15 @@
 ---
-- hosts: all
+- hosts: all:!infra
   tasks:
     - import_tasks: "tasks/base.yaml"
       tags: ["base"]
     - import_tasks: "tasks/ssh.yaml"
       tags: ["ssh", "admin"]
+
+- hosts: infra
+  tasks:
+    - import_tasks: "tasks/infra.yaml"
+      tags: ["infra", "ssh", "admin"]
 
 - hosts: docker_servers
   tasks:
