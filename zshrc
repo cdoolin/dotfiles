@@ -35,6 +35,9 @@ if [ -f "${ZDOTDIR:-$HOME}/.antidote/antidote.zsh" ]; then
     antidote load
 fi
 
+autoload -Uz compinit
+compinit
+
 # Complete commands after `start` as if it were not present.
 compdef _precommand start
 
