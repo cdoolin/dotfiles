@@ -1,0 +1,13 @@
+[tools]
+uv = "latest"
+node = "lts"
+rust = "latest"
+starship = "latest"
+lsd = "latest"
+just = "latest"
+neovim = "latest"
+helix = "latest"
+gh = "latest"
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"

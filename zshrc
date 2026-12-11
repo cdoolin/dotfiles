@@ -38,6 +38,10 @@ fi
 # Complete commands after `start` as if it were not present.
 compdef _precommand start
 
+if command -v mise > /dev/null; then
+    eval "$(mise activate zsh)"
+fi
+
 if which lsd > /dev/null; then
     alias ls='lsd'
     alias l='lsd -lah'
@@ -126,7 +130,7 @@ fi
 
 # zprof
 
-. "$HOME/.local/bin/env"
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
 # bun completions
 [ -s "/home/callum/.bun/_bun" ] && source "/home/callum/.bun/_bun"
@@ -153,4 +157,3 @@ _zr() {
     '2:remote path:{_remote_files -h $words[2] -- ssh}'
 }
 compdef _zr zr
-
