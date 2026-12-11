@@ -1,0 +1,32 @@
+- name: Check KiCad target platform
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.distribution == "Ubuntu"
+    fail_msg: "This KiCad task only supports Ubuntu PPAs."
+
+- name: Install KiCad PPA prerequisites
+  become: true
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+    state: present
+
+- name: Add KiCad 10 stable PPA
+  become: true
+  ansible.builtin.deb822_repository:
+    name: kicad
+    types: deb
+    uris: https://ppa.launchpadcontent.net/kicad/kicad-10.0-releases/ubuntu
+    suites: "{{ ansible_facts.distribution_release }}"
+    components: main
+    signed_by: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xFDA854F61C4D0D9572BB95E5245D5502FAD7A805"
+  register: kicad_repo
+
+- name: Install KiCad
+  become: true
+  ansible.builtin.apt:
+    update_cache: "{{ kicad_repo.changed }}"
+    name:
+      - kicad
+    state: latest
+    install_recommends: true

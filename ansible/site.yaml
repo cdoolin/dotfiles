@@ -1,0 +1,41 @@
+---
+- hosts: all
+  tasks:
+    - import_tasks: "tasks/base.yaml"
+      tags: ["base"]
+    - import_tasks: "tasks/ssh.yaml"
+      tags: ["ssh", "admin"]
+
+- hosts: docker_servers
+  tasks:
+    - import_tasks: "tasks/docker.yaml"
+      tags: ["docker"]
+
+- hosts: tailscale_hosts
+  tasks:
+    - import_tasks: "tasks/tailscale.yaml"
+      tags: ["tailscale"]
+
+- hosts: workstations
+  tasks:
+    - import_tasks: "tasks/dotfiles/cli.yaml"
+      tags: ["dotfiles", "neovim", "starship"]
+    - import_tasks: "tasks/cli.yaml"
+      tags: ["cli", "git", "mise"]
+
+- hosts: desktops
+  tasks:
+    - import_tasks: "tasks/dotfiles/sway.yaml"
+      tags: ["dotfiles", "sway", "ghostty"]
+    - import_tasks: "tasks/sway.yaml"
+      tags: ["sway", "ghostty", "desktop-apps"]
+    - import_tasks: "tasks/apps/kicad.yaml"
+      tags: ["kicad", "apps"]
+    - import_tasks: "tasks/apps/vscode.yaml"
+      tags: ["vscode", "apps"]
+    - import_tasks: "tasks/apps/zed.yaml"
+      tags: ["zed", "apps"]
+    - import_tasks: "tasks/apps/msedge.yaml"
+      tags: ["msedge", "apps"]
+    - import_tasks: "tasks/apps/google-chrome.yaml"
+      tags: ["google-chrome", "apps"]

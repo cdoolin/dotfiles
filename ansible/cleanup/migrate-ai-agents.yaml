@@ -1,0 +1,17 @@
+- name: Remove standalone AI agent binaries migrated to mise
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/{{ item }}"
+    state: absent
+  loop:
+    - .local/bin/claude
+    - .local/share/claude
+    - .local/bin/codex
+    - .codex/packages
+    - .local/bin/agy
+    - .local/bin/herdr
+
+- name: Rebuild mise shims after removing legacy AI agent binaries
+  ansible.builtin.command:
+    cmd: mise reshim
+  changed_when: false
+  failed_when: false

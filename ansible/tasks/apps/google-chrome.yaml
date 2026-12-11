@@ -1,0 +1,25 @@
+
+- name: Add Google Chrome repository
+  become: true
+  ansible.builtin.deb822_repository:
+    name: google-chrome
+    types: deb
+    uris: https://dl.google.com/linux/chrome/deb/
+    suites: stable
+    components: main
+    architectures: amd64
+    signed_by: https://dl.google.com/linux/linux_signing_key.pub
+  register: google_repo
+
+- name: Update apt cache
+  become: true
+  ansible.builtin.apt:
+    update_cache: yes
+  when: google_repo.changed
+
+- name: Install Google Chrome
+  become: true
+  ansible.builtin.apt:
+    name: 
+      - google-chrome-stable
+    state: latest

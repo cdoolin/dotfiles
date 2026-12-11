@@ -1,0 +1,25 @@
+[desktops]
+# desktop-host
+# desktop-remote ansible_host=desktop.example.internal
+
+[workstations]
+# workstation-host ansible_host=workstation.example.internal
+
+[workstations:children]
+desktops
+
+[servers]
+# server1
+# server2
+
+[docker_servers]
+# docker-host
+
+[docker_servers:children]
+workstations
+
+[tailscale_hosts]
+# Add servers that need Tailscale here
+
+[tailscale_hosts:children]
+workstations

@@ -1,0 +1,7 @@
+---
+- hosts: workstations
+  tasks:
+    - import_tasks: "cleanup/migrate-to-mise.yaml"
+      tags: ["migrate-to-mise"]
+    - import_tasks: "cleanup/migrate-ai-agents.yaml"
+      tags: ["migrate-ai-agents"]

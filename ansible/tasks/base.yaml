@@ -1,0 +1,25 @@
+- name: Update and upgrade apt
+  become: true
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 3600
+    upgrade: dist
+  when: ansible_facts.pkg_mgr == "apt"
+  # ignore_errors: true
+  tags: ["apt", "upgrade"]
+
+- name: Install base system CLI packages
+  become: true
+  ansible.builtin.apt:
+    name:
+      - git
+      - tmux
+      - zsh
+      - curl
+      - ca-certificates
+      - gpg
+      - python3-debian
+      - vim
+      - btop
+    state: present
+  when: ansible_facts.pkg_mgr == "apt"

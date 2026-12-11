@@ -1,0 +1,11 @@
+- name: Link Sway desktop dotfiles
+  ansible.builtin.file:
+    src: "{{ ansible_facts.env.HOME }}/c/dotfiles/{{ item.src }}"
+    dest: "{{ ansible_facts.env.HOME }}/{{ item.dest }}"
+    state: link
+    force: true
+  loop:
+    - { src: config/sway, dest: .config/sway }
+    - { src: config/waybar, dest: .config/waybar }
+    - { src: config/foot, dest: .config/foot }
+    - { src: config/ghostty, dest: .config/ghostty }

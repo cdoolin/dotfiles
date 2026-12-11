@@ -1,0 +1,5 @@
+---
+ssh_authorized_keys_present:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKoPvFwDbs+0QrhZqP1yvnxoAgZQIUsRBMPiFTudDVQ2 callum-2026-04"
+
+ssh_authorized_keys_absent: []

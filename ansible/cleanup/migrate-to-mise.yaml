@@ -1,0 +1,49 @@
+- name: Remove apt packages migrated to mise
+  become: true
+  ansible.builtin.apt:
+    name:
+      - ripgrep
+      - fd-find
+      - fzf
+      - neovim
+      - helix
+      - gh
+      - lsd
+    state: absent
+  when: ansible_facts.pkg_mgr == "apt"
+
+- name: Remove legacy GitHub CLI apt repository
+  become: true
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/github-cli.sources
+    state: absent
+
+- name: Remove cargo-installed binaries migrated to mise
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.cargo/bin/{{ item }}"
+    state: absent
+  loop:
+    - starship
+    - fnm
+    - lsd
+    - just
+    - cargo-binstall
+    - uv
+
+- name: Remove standalone uv and legacy leftovers
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/{{ item }}"
+    state: absent
+  loop:
+    - .local/bin/uv
+    - .local/bin/uvx
+    - .local/bin/env
+    - .local/share/fnm
+    - apps/nvim
+    - .config/antigen
+
+- name: Rebuild mise shims after removing legacy binaries
+  ansible.builtin.command:
+    cmd: mise reshim
+  changed_when: false
+  failed_when: false

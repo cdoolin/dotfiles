@@ -1,0 +1,38 @@
+- name: Install sway and desktop requirements
+  become: true
+  apt:
+    name:
+      - sway
+      - swaylock
+      - dex
+      - bemenu
+      - dbus-user-session
+      - xwayland
+      - waybar
+      - slurp
+      - grim
+      - brightnessctl
+      - fuzzel
+      - xdg-desktop-portal-wlr
+      - wl-clipboard
+      - wdisplays
+      - waypipe
+      - foot
+      - wtype
+      - kanshi
+      - ghostty
+    state: present
+
+- name: Install desktop file managers
+  become: true
+  ansible.builtin.apt:
+    name:
+      - nautilus
+      - thunar
+    state: present
+    install_recommends: false
+
+- name: Install wl-gammarelay-rs with mise
+  ansible.builtin.command:
+    cmd: mise exec -- cargo install wl-gammarelay-rs
+    creates: "{{ ansible_facts.env.HOME }}/.cargo/bin/wl-gammarelay-rs"

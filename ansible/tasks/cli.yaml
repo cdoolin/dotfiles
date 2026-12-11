@@ -1,0 +1,75 @@
+- name: Install workstation build tools (apt)
+  become: true
+  ansible.builtin.apt:
+    name:
+      - build-essential
+      - cmake
+    state: present
+
+- name: Clone antidote
+  ansible.builtin.git:
+    repo: "https://github.com/mattmc3/antidote.git"
+    dest: "{{ ansible_facts.env.HOME }}/.antidote"
+    update: yes
+    accept_hostkey: yes
+
+- name: Change shell to zsh
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_facts.env.USER }}"
+    shell: "/usr/bin/zsh"
+
+- name: Git email
+  community.general.git_config:
+    name: user.email
+    scope: global
+    value: "callum@resolvedinstruments.com"
+
+- name: Git name
+  community.general.git_config:
+    name: user.name
+    scope: global
+    value: "Callum Doolin"
+
+- name: Point gh git-credential helper at mise shim
+  ansible.builtin.replace:
+    path: "{{ ansible_facts.env.HOME }}/.gitconfig"
+    regexp: 'helper = !.*gh auth git-credential$'
+    replace: 'helper = !{{ ansible_facts.env.HOME }}/.local/share/mise/shims/gh auth git-credential'
+
+- name: Set deb architecture for mise
+  ansible.builtin.set_fact:
+    mise_deb_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] | default(ansible_facts.architecture) }}"
+
+- name: Add mise APT repository
+  become: true
+  ansible.builtin.deb822_repository:
+    name: mise
+    types: deb
+    uris: https://mise.jdx.dev/deb
+    suites: stable
+    components: main
+    architectures: "{{ mise_deb_arch }}"
+    signed_by: https://mise.jdx.dev/gpg-key.pub
+  register: mise_repo
+
+- name: Install mise
+  become: true
+  ansible.builtin.apt:
+    update_cache: "{{ mise_repo.changed }}"
+    name:
+      - mise
+    state: present
+
+- name: Install tools configured in mise
+  ansible.builtin.command:
+    cmd: mise install --yes
+  register: mise_install
+  changed_when: "'all tools are installed' not in (mise_install.stdout ~ mise_install.stderr)"
+
+- name: Upgrade tools configured in mise
+  ansible.builtin.command:
+    cmd: mise upgrade --yes
+  register: mise_upgrade
+  changed_when: "'All tools are up to date' not in (mise_upgrade.stdout ~ mise_upgrade.stderr)"
+  tags: ["upgrade", "mise-upgrade"]

@@ -1,0 +1,34 @@
+- name: Clone dotfiles
+  ansible.builtin.git:
+    repo: "git@github.com:cdoolin/dotfiles.git"
+    dest: "{{ ansible_facts.env.HOME }}/c/dotfiles"
+    recursive: yes
+    update: yes
+    accept_hostkey: yes
+    version: master
+  tags: ["upgrade"]
+
+- name: Ensure base user directories exist
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/{{ item }}"
+    state: directory
+  loop:
+    - .local/share
+    - .config
+
+- name: Link CLI dotfiles
+  ansible.builtin.file:
+    src: "{{ ansible_facts.env.HOME }}/c/dotfiles/{{ item.src }}"
+    dest: "{{ ansible_facts.env.HOME }}/{{ item.dest }}"
+    state: link
+    force: true
+  loop:
+    - { src: bin, dest: bin }
+    - { src: share/fonts, dest: .local/share/fonts }
+    - { src: config/environment.d, dest: .config/environment.d }
+    - { src: config/nvim, dest: .config/nvim }
+    - { src: config/starship.toml, dest: .config/starship.toml }
+    - { src: config/tmux, dest: .config/tmux }
+    - { src: config/mise, dest: .config/mise }
+    - { src: zshrc, dest: .zshrc }
+    - { src: zsh_plugins.txt, dest: .zsh_plugins.txt }

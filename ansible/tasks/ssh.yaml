@@ -1,0 +1,35 @@
+- name: Ensure authorized SSH keys are present
+  ansible.posix.authorized_key:
+    user: "{{ ansible_facts.env.USER }}"
+    key: "{{ item }}"
+    state: present
+  loop: "{{ ssh_authorized_keys_present | default([]) }}"
+
+- name: Ensure revoked SSH keys are absent
+  ansible.posix.authorized_key:
+    user: "{{ ansible_facts.env.USER }}"
+    key: "{{ item }}"
+    state: absent
+  loop: "{{ ssh_authorized_keys_absent | default([]) }}"
+
+- name: Harden SSH daemon configuration
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-ansible.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+    validate: /usr/sbin/sshd -t -f %s
+  register: sshd_hardening_config
+  when: (ssh_authorized_keys_present | default([]) | length) > 0
+
+- name: Reload SSH daemon
+  become: true
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
+  when: sshd_hardening_config is changed
